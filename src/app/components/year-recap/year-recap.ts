@@ -1,0 +1,94 @@
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { Game, Stats } from 'app/models/game.model';
+import { SettingsService } from 'app/services/settings.service';
+import { StatsService } from 'app/services/stats.service';
+import { DividerModule } from 'primeng/divider';
+import { FieldsetModule } from 'primeng/fieldset';
+import { CompareYears } from '../compare-years/compare-years';
+
+@Component({
+  selector: 'app-year-recap',
+  imports: [DecimalPipe, DividerModule, FieldsetModule, CompareYears],
+  templateUrl: './year-recap.html',
+})
+export class YearRecap {
+  private readonly statsService = inject(StatsService);
+  readonly settings = inject(SettingsService);
+
+  private readonly matchingGames = computed(() => {
+    const commanders = this.statsService.commanders();
+    const matchesName = this.settings.filterCommandersByName();
+    const matchesBracket = this.settings.filterCommandersByBracket();
+    const matchesLieu = this.settings.filterByLieu();
+
+    return this.statsService.games().filter(game => {
+      const commander = commanders[game.deck];
+      return commander && matchesName(commander) && matchesBracket(commander) && matchesLieu(game);
+    });
+  });
+
+  readonly games = computed(() =>
+    this.matchingGames().filter(game => game.year === this.settings.currentYear()),
+  );
+
+  readonly totals = computed(() => this.summarize(this.games()));
+
+  readonly averageGamesPerMonth = computed(() => {
+    const now = new Date();
+    const year = this.settings.currentYear();
+    const months = year < now.getFullYear() ? 12 : year === now.getFullYear() ? now.getMonth() + 1 : 0;
+    return months > 0 ? this.games().length / months : null;
+  });
+
+  readonly previous = computed(() => {
+    const year = this.settings.currentYear() - 1;
+    if (!this.statsService.games().some(game => game.year === year)) {
+      return null;
+    }
+    return this.summarize(this.matchingGames().filter(game => game.year === year));
+  });
+
+  readonly busiestMonths = computed(() => {
+    const counts = new Map<number, number>();
+    for (const game of this.games()) {
+      const month = game.date.getMonth();
+      if (!Number.isNaN(month)) {
+        counts.set(month, (counts.get(month) ?? 0) + 1);
+      }
+    }
+    const max = Math.max(0, ...counts.values());
+    const format = new Intl.DateTimeFormat('fr-FR', { month: 'long' });
+    return [...counts.entries()]
+      .filter(([, count]) => count === max)
+      .sort(([a], [b]) => a - b)
+      .map(([month, count]) => ({ name: format.format(new Date(2020, month, 1)), count }));
+  });
+
+  readonly topLocations = computed(() => {
+    const counts = new Map<string, number>();
+    for (const game of this.games()) {
+      const lieu = game.lieu.trim();
+      if (lieu) {
+        counts.set(lieu, (counts.get(lieu) ?? 0) + 1);
+      }
+    }
+    const max = Math.max(0, ...counts.values());
+    return [...counts.entries()]
+      .filter(([, count]) => count === max)
+      .sort(([a], [b]) => a.localeCompare(b, 'fr'))
+      .map(([name, count]) => ({ name, count }));
+  });
+
+  private summarize(games: Game[]) {
+    const stats = this.statsService.calcStats(new Stats(), games);
+    const completed = stats.wins + stats.losses;
+    return {
+      games: stats.games,
+      wins: stats.wins,
+      losses: stats.losses,
+      dnfs: stats.dnfs,
+      winrate: completed ? stats.wins / completed * 100 : null,
+    };
+  }
+}

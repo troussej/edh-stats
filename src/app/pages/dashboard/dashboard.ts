@@ -16,11 +16,12 @@ import { BarChart, BarChartDataInput } from "../../components/charts/bar-chart/b
 import { PerBracket } from '../../components/per-bracket/per-bracket';
 import { Options } from "app/components/options/options";
 import { SettingsService } from 'app/services/settings.service';
+import { YearRecap } from '../../components/year-recap/year-recap';
 
 
 @Component({
   selector: 'app-dashboard',
-  imports: [Lieu, PanelModule, FieldsetModule, CardModule, TableModule, ImageModule, Table, GlobalStatsComponent, BarChart, PerBracket, Options, Options],
+  imports: [Lieu, PanelModule, FieldsetModule, CardModule, TableModule, ImageModule, Table, GlobalStatsComponent, BarChart, PerBracket, Options, Options, YearRecap],
   templateUrl: './dashboard.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.css',

@@ -1,10 +1,12 @@
-<div class="grid grid-cols-1  lg:grid-cols-2 gap-2">
+<div [class]="monthlyYear() === undefined ? 'grid grid-cols-1 lg:grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2'">
     <div>
 
         <canvas baseChart [data]="gamesChartData()" [type]="'line'" [options]="optionsGames('Parties mensuelles')"
+            role="img" [attr.aria-label]="monthlyDescription()"
             class="" [plugins]="plugins!">
         </canvas>
     </div>
+    @if (monthlyYear() === undefined) {
     <div>
 
         <canvas baseChart [data]="gamesAccuChartData()" [type]="'line'" [options]="optionsGames('Parties totales')"
@@ -22,6 +24,6 @@
             class="" [plugins]="plugins!">
         </canvas>
     </div>
-
+    }
 
 </div>

@@ -25,6 +25,14 @@ describe('Dashboard', () => {
     expect(component).toBeTruthy();
   });
 
+  it('displays the year recap before global stats', () => {
+    const recap = fixture.nativeElement.querySelector('app-year-recap') as HTMLElement;
+    const globalStats = fixture.nativeElement.querySelector('app-global-stats') as HTMLElement;
+
+    expect(recap.textContent).toContain(`Récapitulatif ${component.settings.currentYear()}`);
+    expect(recap.compareDocumentPosition(globalStats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('includes commanders with fewer than three games in the winrate table', () => {
     const stats = [0, 1, 2, 3].map(games =>
       Object.assign(new StatsPerCommander(new Commander(`Commander ${games}`)), {

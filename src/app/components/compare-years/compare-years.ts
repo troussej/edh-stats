@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { BaseChartDirective } from 'ng2-charts';
 import { SettingsService } from 'app/services/settings.service';
 import { StatsService } from 'app/services/stats.service';
@@ -12,9 +12,11 @@ const monthLabels = ['Jan', 'Fev', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aout', 
 
 type AccumulatedMonthStat = {
   accumulatedGames: number;
+  accumulatedCompletedGames: number;
   accumulatedWins: number;
   accumulatedWinrate: number;
   games: number;
+  completedGames: number;
   wins: number;
   winrate: number;
   month: number;
@@ -28,7 +30,7 @@ type AccumulatedMonthStat = {
 })
 export class CompareYears {
 
-
+  readonly monthlyYear = input<number>();
   public statsService = inject(StatsService);
   settings = inject(SettingsService);
 
@@ -58,10 +60,13 @@ export class CompareYears {
     let resultPerMonth = _.chain(games)
       .groupBy(g => g.date.getMonth())
       .mapValues((games: Game[]) => {
+        const wins = _.sumBy(games, g => g.resultat === GameResult.WIN ? 1 : 0);
+        const completedGames = _.sumBy(games, g => g.resultat !== GameResult.DNF ? 1 : 0);
         return {
-          games: _.sumBy(games, g => g.resultat !== GameResult.DNF ? 1 : 0),
-          wins: _.sumBy(games, g => g.resultat === GameResult.WIN ? 1 : 0),
-          winrate: Math.round((games.length > 0 ? _.sumBy(games, g => g.resultat === GameResult.WIN ? 1 : 0) / _.sumBy(games, g => g.resultat !== GameResult.DNF ? 1 : 0) : 0) * 100) || 0
+          games: games.length,
+          completedGames,
+          wins,
+          winrate: completedGames > 0 ? Math.round(wins / completedGames * 100) : 0,
         }
       })
       //  .map((val, month) => ({ month: parseInt(month), ...val }))
@@ -78,11 +83,12 @@ export class CompareYears {
 
       const accuForMonth = {
         accumulatedGames: (last?.accumulatedGames || 0) + (v.games ?? 0),
+        accumulatedCompletedGames: (last?.accumulatedCompletedGames || 0) + (v.completedGames ?? 0),
         accumulatedWins: (last?.accumulatedWins || 0) + (v.wins ?? 0),
         accumulatedWinrate: 0,
         ...v
       }
-      accuForMonth.accumulatedWinrate = accuForMonth.accumulatedGames > 0 ? Math.round((accuForMonth.accumulatedWins / accuForMonth.accumulatedGames) * 100) : 0;
+      accuForMonth.accumulatedWinrate = accuForMonth.accumulatedCompletedGames > 0 ? Math.round((accuForMonth.accumulatedWins / accuForMonth.accumulatedCompletedGames) * 100) : 0;
       acc.push(accuForMonth);
       return acc;
     }, [] as AccumulatedMonthStat[])
@@ -102,9 +108,27 @@ export class CompareYears {
   });
 
   public gamesChartData = computed(() => {
-    return this.getChartData(this.data(),
+    const data = this.data();
+    const year = this.monthlyYear();
+    const selectedData = year === undefined ? data : year in data ? { [year]: data[year] } : {};
+    return this.getChartData(selectedData,
       (year: number, yearData: AccumulatedMonthStat[]) =>
         this.buildGamesDataset(year, yearData.map((v: AccumulatedMonthStat) => v.games)));
+  });
+
+  readonly showYearLegend = computed(() => this.gamesChartData().datasets.length > 1);
+
+  readonly monthlyDescription = computed(() => {
+    const year = this.monthlyYear();
+    if (year === undefined) {
+      return 'Parties mensuelles par année';
+    }
+    const months = this.data()[year];
+    if (!months) {
+      return `Parties mensuelles en ${year} : aucune donnée`;
+    }
+    return `Parties mensuelles en ${year} : ` +
+      months.map((month, index) => `${monthLabels[index]} : ${month.games ?? 'aucune donnée'}`).join(', ');
   });
 
   public winrateChartData = computed(() => {
@@ -166,6 +190,9 @@ export class CompareYears {
       keepAspectRatio: true,
 
       plugins: {
+        legend: {
+          display: this.showYearLegend(),
+        },
         title: {
           display: true,
           text: title,
@@ -200,6 +227,9 @@ export class CompareYears {
       responsive: true,
       keepAspectRatio: true,
       plugins: {
+        legend: {
+          display: this.showYearLegend(),
+        },
         title: {
           display: true,
           text: title,
