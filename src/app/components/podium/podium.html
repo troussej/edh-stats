@@ -1,7 +1,7 @@
 <div class="rounded-lg flex flex-col p-2 shadow-sm">
     <div class="flex flex-col">
         @if (preparedData().length) {
-        <div class="flex flex-row items-end gap-2 justify-evenly px-1">
+        <div class="flex flex-row items-end justify-evenly px-1">
             @for( data of preparedData(); track data; let i = $index ){
 
             <div class="flex flex-col-reverse h-60 gap-1 items-center " [style.width.%]="data.columnWidth"

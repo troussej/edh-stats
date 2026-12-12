@@ -53,7 +53,7 @@ export class Podium {
   public preparedData = computed(() => {
     const filtered = _.take(this.podiumData(), this.podiumSizeState());
     const isSmallPodium = this.podiumSizeState() <= 3;
-    const columnWidth = Math.round(100 / (this.podiumSizeState() + 1));
+    const columnWidth = Math.round(100 / (this.podiumSizeState() * 1.5));
 
     const res = _.chain(filtered)
       .map((data, index) => {
