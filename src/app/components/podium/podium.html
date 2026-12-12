@@ -16,7 +16,9 @@
                     <a class="text-sm font-semibold text-gray-300 flex flex-col items-center w-30vw hover:underline"
                         [routerLink]="['/commander', data.deck]">
                         @if (commanders()[data.deck]?.url; as image) {
-                        <p-avatar [image]="image" shape="circle" class="w-16! h-16!" aria-hidden="true" />
+                        <p-avatar [image]="image" shape="circle"
+                            class="w-8! h-8! sm:w-10! sm:h-10! md:w-12! md:h-12! lg:w-16! lg:h-16!"
+                            aria-hidden="true" />
                         }
                         {{ data.deck }}
                     </a>

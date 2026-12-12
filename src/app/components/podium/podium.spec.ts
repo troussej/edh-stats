@@ -52,6 +52,9 @@ describe('Podium', () => {
     expect(link?.textContent?.trim()).toBe(deck);
     expect(link?.getAttribute('href')).toBe(router.serializeUrl(router.createUrlTree(['/commander', deck])));
     expect(link?.querySelector('p-avatar img')?.getAttribute('src')).toBe('https://example.com/avatar.png');
+    const avatar = link?.querySelector('p-avatar');
+    ['w-8!', 'h-8!', 'sm:w-10!', 'sm:h-10!', 'md:w-12!', 'md:h-12!', 'lg:w-16!', 'lg:h-16!']
+      .forEach(className => expect(avatar?.classList.contains(className)).toBe(true));
   });
 
   it('keeps the deck link when no avatar is available', () => {
