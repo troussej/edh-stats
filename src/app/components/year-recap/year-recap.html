@@ -34,7 +34,7 @@
     <p-divider />
     <div class="flex flex-col md:flex-row">
         <section class="flex-1 min-w-0">
-            <h3 class="font-semibold mb-2 text-[0.875rem] text-muted-color">Habitudes de jeu</h3>
+            <h3 class="font-semibold mb-2 text-[0.875rem] text-center text-muted-color">Habitudes de jeu</h3>
             <dl class="flex flex-wrap justify-around gap-3 text-center">
                 <div>
                     <dt class="text-[0.75rem] text-muted-color">Mois le plus actif</dt>
@@ -70,13 +70,12 @@
                     </dd>
                 </div>
             </dl>
-            <p-divider />
-            <app-compare-years [monthlyYear]="settings.currentYear()" />
+
         </section>
         <div class="hidden md:flex"><p-divider layout="vertical" /></div>
         <div class="md:hidden"><p-divider /></div>
         <section class="flex-1 min-w-0">
-            <h3 class="font-semibold mb-2 text-[0.875rem] text-muted-color">Par rapport à
+            <h3 class="font-semibold mb-2 text-[0.875rem] text-center text-muted-color">Par rapport à
                 {{ settings.currentYear() - 1 }}
             </h3>
             @if (previous(); as previous) {
