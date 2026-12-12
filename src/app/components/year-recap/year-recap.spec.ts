@@ -205,7 +205,7 @@ describe('YearRecap', () => {
     expect(values(fixture.componentInstance.bestWinrateDecks())).toEqual([
       ['B', 100], ['A', 1 / 3 * 100],
     ]);
-    expect(fixture.nativeElement.querySelectorAll('app-podium').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('app-podium').length).toBe(10);
 
     settings.lieu.set(['Paris']);
     fixture.detectChanges();
@@ -213,5 +213,74 @@ describe('YearRecap', () => {
       ['A', 4], ['D', 3], ['C', 2],
     ]);
     expect(values(fixture.componentInstance.bestWinrateDecks())).toEqual([['A', 1 / 3 * 100]]);
+  });
+
+  it('displays two filtered podiums for each bracket', () => {
+    commanders.set({
+      A: new Commander('A', '2'),
+      B: new Commander('B', '3'),
+      C: new Commander('C', '3+'),
+      D: new Commander('D', '4'),
+    });
+    games.set([
+      ...(['A', 'B', 'C', 'D'].flatMap(deck => [
+        game(2026, 0, 'Paris', deck, GameResult.WIN),
+        game(2026, 1, 'Paris', deck, GameResult.LOSS),
+        game(2026, 2, 'Paris', deck, GameResult.DNF),
+      ])),
+      game(2025, 0, 'Paris', 'A', GameResult.WIN),
+    ]);
+    const settings = TestBed.inject(SettingsService);
+    settings.currentYear.set(2026);
+    const fixture = TestBed.createComponent(YearRecap);
+    fixture.detectChanges();
+
+    const brackets = fixture.componentInstance.bracketPodiums();
+    expect(brackets.map(bracket => bracket.name)).toEqual(['B2', 'B3', 'B3+', 'B4']);
+    expect(brackets.map(bracket => bracket.mostPlayed.map(deck => [deck.deck, deck.value]))).toEqual([
+      [['A', 3]], [['B', 3]], [['C', 3]], [['D', 3]],
+    ]);
+    expect(brackets.map(bracket => bracket.bestWinrate.map(deck => [deck.deck, deck.value]))).toEqual([
+      [['A', 50]], [['B', 50]], [['C', 50]], [['D', 50]],
+    ]);
+    const sections = (fixture.nativeElement as HTMLElement).querySelectorAll('section[aria-label^="Bracket "]');
+    expect(sections.length).toBe(4);
+    sections.forEach(section => expect(section.querySelectorAll('app-podium').length).toBe(2));
+
+    settings.bracketFilter.set(['3+']);
+    settings.lieu.set(['Paris']);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.bracketPodiums().map(bracket => bracket.mostPlayed.length)).toEqual([0, 0, 1, 0]);
+    settings.currentYear.set(2025);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.bracketPodiums().map(bracket => bracket.bestWinrate.length)).toEqual([0, 0, 0, 0]);
+  });
+
+  it('includes B4 decks with fewer than three games only in the B4 winrate podium', () => {
+    commanders.set({
+      A: new Commander('A', '4'),
+      B: new Commander('B', '4'),
+      C: new Commander('C', '3'),
+      D: new Commander('D', '4'),
+    });
+    games.set([
+      game(2026, 0, 'Paris', 'A', GameResult.WIN),
+      game(2026, 0, 'Paris', 'B', GameResult.WIN),
+      game(2026, 0, 'Paris', 'B', GameResult.LOSS),
+      game(2026, 0, 'Paris', 'C', GameResult.WIN),
+      game(2026, 0, 'Paris', 'D', GameResult.DNF),
+    ]);
+    TestBed.inject(SettingsService).currentYear.set(2026);
+    const fixture = TestBed.createComponent(YearRecap);
+    fixture.detectChanges();
+
+    const brackets = fixture.componentInstance.bracketPodiums();
+    expect(brackets.find(bracket => bracket.value === '4')?.bestWinrate.map(deck => [deck.deck, deck.value]))
+      .toEqual([['A', 100], ['B', 50]]);
+    expect(brackets.find(bracket => bracket.value === '3')?.bestWinrate).toEqual([]);
+    expect(fixture.componentInstance.bestWinrateDecks()).toEqual([]);
+    const b4 = fixture.nativeElement.querySelector('section[aria-label="Bracket B4"]');
+    expect(b4.textContent).toContain('Meilleur winrate');
+    expect(b4.textContent).not.toContain('3 parties minimum');
   });
 });

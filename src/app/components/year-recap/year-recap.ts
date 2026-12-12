@@ -51,12 +51,28 @@ export class YearRecap {
       .map((stats, index) => new PodiumData(stats.deck, index + 1, stats.games)),
   );
 
-  readonly bestWinrateDecks = computed(() =>
-    this.deckStats()
-      .filter((stats): stats is typeof stats & { winrate: number } => stats.games >= 3 && stats.winrate !== null)
+  private bestWinrateForMinimumGames(minimumGames: number): PodiumData[] {
+    return this.deckStats()
+      .filter((stats): stats is typeof stats & { winrate: number } => stats.games >= minimumGames && stats.winrate !== null)
       .sort((a, b) => b.winrate - a.winrate || b.games - a.games || a.deck.localeCompare(b.deck, 'fr'))
-      .map((stats, index) => new PodiumData(stats.deck, index + 1, stats.winrate)),
-  );
+      .map((stats, index) => new PodiumData(stats.deck, index + 1, stats.winrate));
+  }
+
+  readonly bestWinrateDecks = computed(() => this.bestWinrateForMinimumGames(3));
+
+  readonly bracketPodiums = computed(() => {
+    const commanders = this.statsService.commanders();
+    const forBracket = (decks: PodiumData[], bracket: string) =>
+      decks
+        .filter(deck => commanders[deck.deck]?.bracket === bracket)
+        .map((deck, index) => new PodiumData(deck.deck, index + 1, deck.value));
+
+    return this.settings.brackets.map(bracket => ({
+      ...bracket,
+      mostPlayed: forBracket(this.mostPlayedDecks(), bracket.value),
+      bestWinrate: forBracket(bracket.value === '4' ? this.bestWinrateForMinimumGames(1) : this.bestWinrateDecks(), bracket.value),
+    }));
+  });
 
   readonly averageGamesPerMonth = computed(() => {
     const now = new Date();

@@ -40,9 +40,10 @@
                     <dt class="text-[0.75rem] text-muted-color">Mois le plus actif</dt>
                     <dd>
                         @for (month of busiestMonths(); track month.name; let last = $last) {
-                            {{ month.name }}<span class="text-xs text-muted-color"> ({{ month.count }} {{ month.count === 1 ? 'partie' : 'parties' }})</span>{{ last ? '' : ', ' }}
+                        {{ month.name }}<span class="text-xs text-muted-color"> ({{ month.count }}
+                            {{ month.count === 1 ? 'partie' : 'parties' }})</span>{{ last ? '' : ', ' }}
                         } @empty {
-                            Indisponible
+                        Indisponible
                         }
                     </dd>
                 </div>
@@ -50,9 +51,10 @@
                     <dt class="text-[0.75rem] text-muted-color">Lieu le plus fréquenté</dt>
                     <dd>
                         @for (location of topLocations(); track location.name; let last = $last) {
-                            {{ location.name }}<span class="text-xs text-muted-color"> ({{ location.count }} {{ location.count === 1 ? 'partie' : 'parties' }})</span>{{ last ? '' : ', ' }}
+                        {{ location.name }}<span class="text-xs text-muted-color"> ({{ location.count }}
+                            {{ location.count === 1 ? 'partie' : 'parties' }})</span>{{ last ? '' : ', ' }}
                         } @empty {
-                            Indisponible
+                        Indisponible
                         }
                     </dd>
                 </div>
@@ -74,7 +76,9 @@
         <div class="hidden md:flex"><p-divider layout="vertical" /></div>
         <div class="md:hidden"><p-divider /></div>
         <section class="flex-1 min-w-0">
-            <h3 class="font-semibold mb-2 text-[0.875rem] text-muted-color">Par rapport à {{ settings.currentYear() - 1 }}</h3>
+            <h3 class="font-semibold mb-2 text-[0.875rem] text-muted-color">Par rapport à
+                {{ settings.currentYear() - 1 }}
+            </h3>
             @if (previous(); as previous) {
             <dl class="flex flex-wrap justify-around gap-3 text-center">
                 <div>
@@ -103,7 +107,25 @@
     </div>
     <p-divider />
     <div class="grid md:grid-cols-2 gap-3">
-        <app-podium title="Decks les plus joués" [podiumData]="mostPlayedDecks()" />
-        <app-podium title="Meilleur winrate (3 parties minimum)" valueSuffix=" %" [roundValues]="true" [podiumData]="bestWinrateDecks()" />
+        <app-podium title="Decks les plus joués" [podiumData]="mostPlayedDecks()" [podiumSize]="5" />
+        <app-podium title="Meilleur winrate (3 parties minimum)" valueSuffix=" %" [roundValues]="true" [podiumSize]="5"
+            [podiumData]="bestWinrateDecks()" />
+    </div>
+    <p-divider />
+    <div class="grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-3">
+        @for (bracket of bracketPodiums(); track bracket.value; let index = $index, last = $last) {
+        <section class="min-w-0" [attr.aria-label]="'Bracket ' + bracket.name">
+            <h3 class="text-sm text-muted-color font-semibold text-center">{{ bracket.name }}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <app-podium title="Decks les plus joués" [podiumData]="bracket.mostPlayed" />
+                <app-podium
+                    [title]="bracket.value === '4' ? 'Meilleur winrate' : 'Meilleur winrate (3 parties minimum)'"
+                    valueSuffix=" %" [roundValues]="true" [podiumData]="bracket.bestWinrate" />
+            </div>
+        </section>
+        @if (index % 2 === 0 && !last) {
+        <div class="hidden md:flex"><p-divider layout="vertical" /></div>
+        }
+        }
     </div>
 </p-fieldset>
