@@ -105,6 +105,48 @@ describe('YearRecap', () => {
     expect(fixture.nativeElement.textContent).toContain('-1');
   });
 
+  it('displays bracket games and winrates using the active filters', () => {
+    commanders.set({
+      A: new Commander('A', '2'),
+      B: new Commander('B', '3'),
+      C: new Commander('C', '3+'),
+    });
+    games.set([
+      game(2026, 0, 'Paris', 'A', GameResult.WIN),
+      game(2026, 1, 'Paris', 'A', GameResult.LOSS),
+      game(2026, 2, 'Lyon', 'A', GameResult.DNF),
+      game(2026, 0, 'Paris', 'B', GameResult.DNF),
+      game(2026, 0, 'Lyon', 'C', GameResult.WIN),
+      game(2025, 0, 'Paris', 'A', GameResult.WIN),
+    ]);
+    const settings = TestBed.inject(SettingsService);
+    settings.currentYear.set(2026);
+    const fixture = TestBed.createComponent(YearRecap);
+    fixture.detectChanges();
+
+    const stats = () => fixture.componentInstance.bracketTotals().map(({ games, winrate }) => [games, winrate]);
+    expect(stats()).toEqual([[3, 50], [1, null], [1, 100], [0, null]]);
+    const sections = (fixture.nativeElement as HTMLElement).querySelectorAll('section[aria-label^="Statistiques B"]');
+    expect(sections.length).toBe(4);
+    const displayedValues = (section: Element) => [...section.querySelectorAll('dd')]
+      .map(value => value.textContent?.trim());
+    expect(displayedValues(sections[0])).toEqual(['3', '50 %']);
+    expect(displayedValues(sections[1])).toEqual(['1', 'Indisponible']);
+    expect(displayedValues(sections[3])).toEqual(['0', 'Indisponible']);
+
+    settings.lieu.set(['Paris']);
+    settings.bracketFilter.set(['2', '3']);
+    fixture.detectChanges();
+    expect(stats()).toEqual([[2, 50], [1, null], [0, null], [0, null]]);
+    settings.commanderName.set('B');
+    fixture.detectChanges();
+    expect(stats()).toEqual([[0, null], [1, null], [0, null], [0, null]]);
+    settings.commanderName.set('');
+    settings.currentYear.set(2025);
+    fixture.detectChanges();
+    expect(stats()).toEqual([[1, 100], [0, null], [0, null], [0, null]]);
+  });
+
   it('distinguishes no matching previous games from an unavailable year', () => {
     const invalidDate = game(2026, 0, 'Paris', 'A', GameResult.WIN);
     invalidDate.date = new Date(NaN);

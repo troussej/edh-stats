@@ -31,6 +31,30 @@
         </div>
     </dl>
 
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        @for (bracket of bracketTotals(); track bracket.value) {
+        <section [attr.aria-label]="'Statistiques ' + bracket.name">
+            <h3 class="text-sm text-muted-color font-semibold">{{ bracket.name }}</h3>
+            <dl class="flex justify-center gap-4">
+                <div>
+                    <dt class="text-[0.75rem] text-muted-color">Parties</dt>
+                    <dd class="font-semibold">{{ bracket.games }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[0.75rem] text-muted-color">Winrate</dt>
+                    <dd class="font-semibold">
+                        @if (bracket.winrate !== null) {
+                        {{ bracket.winrate | number:'1.0-0' }} %
+                        } @else {
+                        Indisponible
+                        }
+                    </dd>
+                </div>
+            </dl>
+        </section>
+        }
+    </div>
+
     <p-divider />
     <div class="flex flex-col md:flex-row">
         <section class="flex-1 min-w-0">
@@ -107,8 +131,8 @@
     <p-divider />
     <h3 class="font-semibold mb-2 text-[0.875rem] text-center text-muted-color">Decks</h3>
     <div class="grid md:grid-cols-2 gap-3">
-        <app-podium title="Decks les plus joués" [podiumData]="mostPlayedDecks()" [podiumSize]="7" />
-        <app-podium title="Meilleur winrate (3 parties minimum)" valueSuffix=" %" [roundValues]="true" [podiumSize]="7"
+        <app-podium title="Decks les plus joués" [podiumData]="mostPlayedDecks()" />
+        <app-podium title="Meilleur winrate (3 parties minimum)" valueSuffix=" %" [roundValues]="true"
             [podiumData]="bestWinrateDecks()" />
     </div>
     <p-divider />

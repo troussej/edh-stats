@@ -35,6 +35,15 @@ export class YearRecap {
 
   readonly totals = computed(() => this.summarize(this.games()));
 
+  readonly bracketTotals = computed(() => {
+    const commanders = this.statsService.commanders();
+    const games = this.games();
+    return this.settings.brackets.map(bracket => ({
+      ...bracket,
+      ...this.summarize(games.filter(game => commanders[game.deck]?.bracket === bracket.value)),
+    }));
+  });
+
   private readonly deckStats = computed(() => {
     const groups = new Map<string, Game[]>();
     for (const game of this.games()) {
