@@ -14,7 +14,10 @@ describe('Podium', () => {
       imports: [Podium],
       providers: [
         provideRouter([]),
-        { provide: StatsService, useValue: { commanders: signal({ 'A / B': new Commander('A / B', '', 'https://example.com/avatar.png') }) } },
+        { provide: StatsService, useValue: { commanders: signal({
+          'A / B': new Commander('A / B', '3', 'https://example.com/avatar.png', [], '', 2025, undefined, 'WU'),
+          'No image': new Commander('No image', '2'),
+        }) } },
       ],
     }).compileComponents();
 
@@ -47,12 +50,17 @@ describe('Podium', () => {
     fixture.componentRef.setInput('podiumData', [new PodiumData(deck, 1, 10)]);
     fixture.detectChanges();
 
-    const link = (fixture.nativeElement as HTMLElement).querySelector('a');
+    const element = fixture.nativeElement as HTMLElement;
+    const title = element.querySelector('app-commander-title');
+    const link = [...element.querySelectorAll('a')].find(anchor => anchor.textContent?.trim() === deck);
     const router = TestBed.inject(Router);
+    expect(title?.classList.contains('compact')).toBe(true);
     expect(link?.textContent?.trim()).toBe(deck);
     expect(link?.getAttribute('href')).toBe(router.serializeUrl(router.createUrlTree(['/commander', deck])));
-    expect(link?.querySelector('p-avatar img')?.getAttribute('src')).toBe('https://example.com/avatar.png');
-    const avatar = link?.querySelector('p-avatar');
+    expect(title?.querySelector('p-avatar img')?.getAttribute('src')).toBe('https://example.com/avatar.png');
+    expect(title?.querySelector('p-overlay-badge')?.textContent).toContain('3');
+    expect(title?.querySelector('app-mana .ms-w')).not.toBeNull();
+    const avatar = title?.querySelector('p-avatar');
     ['w-8!', 'h-8!', 'sm:w-10!', 'sm:h-10!', 'md:w-12!', 'md:h-12!', 'lg:w-16!', 'lg:h-16!']
       .forEach(className => expect(avatar?.classList.contains(className)).toBe(true));
   });
@@ -63,6 +71,14 @@ describe('Podium', () => {
 
     expect(fixture.nativeElement.querySelector('a')?.textContent.trim()).toBe('No image');
     expect(fixture.nativeElement.querySelector('p-avatar')).toBeNull();
+  });
+
+  it('keeps the deck link when commander metadata is missing', () => {
+    fixture.componentRef.setInput('podiumData', [new PodiumData('Unknown', 1, 10)]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('a')?.textContent.trim()).toBe('Unknown');
+    expect(fixture.nativeElement.querySelector('app-commander-title')).toBeNull();
   });
 
   it('keeps the displayed size within the available decks as data changes', () => {

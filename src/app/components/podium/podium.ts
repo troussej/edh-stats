@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import _ from 'lodash';
 import { ConfigService } from 'app/services/config.service';
 import { StatsService } from 'app/services/stats.service';
-import { AvatarModule } from 'primeng/avatar';
+import { CommanderTitle } from '../commander-title/commander-title';
 
 export class PodiumData {
   constructor(public deck: string, public rank: number, public value: number, public ratio?: number, public colorClasses?: string) {
@@ -14,7 +14,7 @@ export class PodiumData {
 }
 
 @Component({
-  imports: [DecimalPipe, RouterLink, AvatarModule],
+  imports: [DecimalPipe, RouterLink, CommanderTitle],
   selector: 'app-podium',
   styleUrl: './podium.css',
   templateUrl: './podium.html',

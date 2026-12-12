@@ -27,6 +27,9 @@ export class CommanderTitle {
   get avatarCss(): string {
     let res;
     switch (this.avatarSize()) {
+      case 'responsive':
+        res = "w-8! h-8! sm:w-10! sm:h-10! md:w-12! md:h-12! lg:w-16! lg:h-16!";
+        break;
       case 'xs':
         res = "h-8! w-8!";
         break;
