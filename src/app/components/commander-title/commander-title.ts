@@ -14,12 +14,14 @@ import { OverlayBadgeModule } from 'primeng/overlaybadge';
   imports: [AvatarModule, ExternalLink, TooltipModule, Mana, TagModule, RouterLink, OverlayBadgeModule],
   templateUrl: './commander-title.html',
   styleUrl: './commander-title.css',
+  host: { '[class.compact]': "mode() === 'small'" },
 })
 export class CommanderTitle {
 
 
   public commander = input.required<Commander>();
 
+  public readonly mode = input<'small' | 'big'>('big');
   public readonly avatarSize = input('big');
 
   get avatarCss(): string {

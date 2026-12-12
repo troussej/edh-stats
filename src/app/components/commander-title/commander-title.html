@@ -1,39 +1,52 @@
-<div id="{{commander().commander}}" class="flex flex-row gap-2">
-    <div class="">
-        @if(commander().url){
-        <a [routerLink]="['/commander',commander().commander]">
+@if (mode() === 'big') {
+<div id="{{ commander().commander }}" class="flex flex-row gap-2">
+    <div>
+        @if (commander().url) {
+        <a [routerLink]="['/commander', commander().commander]">
             <p-overlay-badge [value]="commander().bracket" [severity]="bracketSeverity(commander().bracket)">
-                <p-avatar [image]="commander().url" shape="circle" [class]="avatarCss">
-
-                </p-avatar>
+                <p-avatar [image]="commander().url" shape="circle" [class]="avatarCss" />
             </p-overlay-badge>
         </a>
         }
     </div>
-    <div class="flex flex-col gap-1 ml-2">
+    <div class="commander-details flex flex-col gap-1 ml-2">
         <div class="flex flex-row items-center gap-2">
-            <a [routerLink]="['/commander',commander().commander]">
-                <div>
-                    <span class="text-md font-semibold"> {{ commander().commander }}</span>
-                </div>
+            <a [routerLink]="['/commander', commander().commander]">
+                <div class="leading-tight"><span class="text-md font-semibold leading-tight">{{ commander().commander }}</span></div>
             </a>
-            <span>
-                <app-mana [manaString]="commander().colors"></app-mana>
-            </span>
-            @if(commander().decklist){
+            <span><app-mana [manaString]="commander().colors" /></span>
+            @if (commander().decklist) {
             <div>
                 <a [href]="commander().decklist" target="_blank"><svg data-p-icon="external-link" pTooltip="Moxfield"
                         alt="moxfield"></svg></a>
             </div>
             }
         </div>
-
         <div class="flex flex-row items-center gap-2">
-            @for(theme of commander().themes; track theme){
-            <p-tag>{{theme}}</p-tag>
+            @for (theme of commander().themes; track theme) {
+            <p-tag>{{ theme }}</p-tag>
             }
-
         </div>
-
-
     </div>
+</div>
+} @else {
+<div id="{{ commander().commander }}" class="flex flex-col  items-center text-center">
+    <div>
+        @if (commander().url) {
+        <a [routerLink]="['/commander', commander().commander]">
+            <p-overlay-badge [value]="commander().bracket" [severity]="bracketSeverity(commander().bracket)">
+                <p-avatar [image]="commander().url" shape="circle" [class]="avatarCss" />
+            </p-overlay-badge>
+        </a>
+        }
+    </div>
+    <div class="commander-details flex flex-col">
+        <div class="flex flex-col items-center ">
+            <a [routerLink]="['/commander', commander().commander]">
+                <div class="leading-tight"><span class="text-sm font-semibold leading-tight">{{ commander().commander }}</span></div>
+            </a>
+            <span><app-mana [manaString]="commander().colors" /></span>
+        </div>
+    </div>
+</div>
+}

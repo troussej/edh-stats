@@ -1,0 +1,15 @@
+:host(.compact) {
+    display: block;
+    flex: 0 0 auto;
+    width: 6rem;
+    max-width: 100%;
+}
+
+:host(.compact) a {
+    max-width: 100%;
+}
+
+:host(.compact) .commander-details {
+    min-width: 0;
+    max-width: 100%;
+}
