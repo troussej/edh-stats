@@ -101,4 +101,9 @@
             }
         </section>
     </div>
+    <p-divider />
+    <div class="grid md:grid-cols-2 gap-3">
+        <app-podium title="Decks les plus joués" [podiumData]="mostPlayedDecks()" />
+        <app-podium title="Meilleur winrate (3 parties minimum)" valueSuffix=" %" [roundValues]="true" [podiumData]="bestWinrateDecks()" />
+    </div>
 </p-fieldset>

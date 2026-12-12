@@ -6,10 +6,11 @@ import { StatsService } from 'app/services/stats.service';
 import { DividerModule } from 'primeng/divider';
 import { FieldsetModule } from 'primeng/fieldset';
 import { CompareYears } from '../compare-years/compare-years';
+import { Podium, PodiumData } from '../podium/podium';
 
 @Component({
   selector: 'app-year-recap',
-  imports: [DecimalPipe, DividerModule, FieldsetModule, CompareYears],
+  imports: [DecimalPipe, DividerModule, FieldsetModule, CompareYears, Podium],
   templateUrl: './year-recap.html',
 })
 export class YearRecap {
@@ -33,6 +34,29 @@ export class YearRecap {
   );
 
   readonly totals = computed(() => this.summarize(this.games()));
+
+  private readonly deckStats = computed(() => {
+    const groups = new Map<string, Game[]>();
+    for (const game of this.games()) {
+      const group = groups.get(game.deck) ?? [];
+      group.push(game);
+      groups.set(game.deck, group);
+    }
+    return [...groups.entries()].map(([deck, games]) => ({ deck, ...this.summarize(games) }));
+  });
+
+  readonly mostPlayedDecks = computed(() =>
+    [...this.deckStats()]
+      .sort((a, b) => b.games - a.games || (b.winrate ?? -1) - (a.winrate ?? -1) || a.deck.localeCompare(b.deck, 'fr'))
+      .map((stats, index) => new PodiumData(stats.deck, index + 1, stats.games)),
+  );
+
+  readonly bestWinrateDecks = computed(() =>
+    this.deckStats()
+      .filter((stats): stats is typeof stats & { winrate: number } => stats.games >= 3 && stats.winrate !== null)
+      .sort((a, b) => b.winrate - a.winrate || b.games - a.games || a.deck.localeCompare(b.deck, 'fr'))
+      .map((stats, index) => new PodiumData(stats.deck, index + 1, stats.winrate)),
+  );
 
   readonly averageGamesPerMonth = computed(() => {
     const now = new Date();

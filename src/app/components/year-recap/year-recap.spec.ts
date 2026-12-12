@@ -1,6 +1,7 @@
 import '@angular/common/locales/global/fr';
 import { LOCALE_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Commander, Game, GameResult } from 'app/models/game.model';
 import { SettingsService } from 'app/services/settings.service';
 import { StatsService } from 'app/services/stats.service';
@@ -24,6 +25,7 @@ describe('YearRecap', () => {
       imports: [YearRecap],
       providers: [
         { provide: LOCALE_ID, useValue: 'fr-FR' },
+        provideRouter([]),
         {
           provide: StatsService,
           useValue: { games, commanders, calcStats: StatsService.prototype.calcStats },
@@ -57,13 +59,13 @@ describe('YearRecap', () => {
       { name: 'janvier', count: 2 },
       { name: 'février', count: 2 },
     ]);
-    expect(fixture.nativeElement.textContent).toContain('janvier (2 parties), février (2 parties)');
+    expect(fixture.nativeElement.textContent.replace(/\s+/g, ' ')).toContain('janvier (2 parties), février (2 parties)');
     expect(fixture.nativeElement.textContent).not.toContain('[object Object]');
     expect(fixture.componentInstance.topLocations()).toEqual([
       { name: 'Lyon', count: 2 },
       { name: 'Paris', count: 2 },
     ]);
-    expect(fixture.nativeElement.textContent).toContain('Lyon (2 parties), Paris (2 parties)');
+    expect(fixture.nativeElement.textContent.replace(/\s+/g, ' ')).toContain('Lyon (2 parties), Paris (2 parties)');
     const countLabels = (fixture.nativeElement as HTMLElement).querySelectorAll('dd span.text-muted-color');
     expect([...countLabels].map(label => label.textContent?.trim())).toEqual([
       '(2 parties)', '(2 parties)', '(2 parties)', '(2 parties)',
@@ -166,5 +168,50 @@ describe('YearRecap', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('ranks filtered decks by games and winrate with a three-game minimum', () => {
+    commanders.set({
+      A: new Commander('A', '2'),
+      B: new Commander('B', '2'),
+      C: new Commander('C', '2'),
+      D: new Commander('D', '2'),
+    });
+    games.set([
+      game(2026, 0, 'Paris', 'A', GameResult.WIN),
+      game(2026, 0, 'Paris', 'A', GameResult.LOSS),
+      game(2026, 0, 'Paris', 'A', GameResult.LOSS),
+      game(2026, 0, 'Paris', 'A', GameResult.DNF),
+      game(2026, 1, 'Lyon', 'B', GameResult.WIN),
+      game(2026, 1, 'Lyon', 'B', GameResult.WIN),
+      game(2026, 1, 'Lyon', 'B', GameResult.DNF),
+      game(2026, 2, 'Paris', 'C', GameResult.WIN),
+      game(2026, 2, 'Paris', 'C', GameResult.WIN),
+      game(2026, 3, 'Paris', 'D', GameResult.DNF),
+      game(2026, 3, 'Paris', 'D', GameResult.DNF),
+      game(2026, 3, 'Paris', 'D', GameResult.DNF),
+      game(2025, 0, 'Paris', 'C', GameResult.WIN),
+    ]);
+    const settings = TestBed.inject(SettingsService);
+    settings.currentYear.set(2026);
+    const fixture = TestBed.createComponent(YearRecap);
+    fixture.detectChanges();
+    const values = (items: { deck: string; value: number }[]) =>
+      items.map(item => [item.deck, item.value]);
+
+    expect(values(fixture.componentInstance.mostPlayedDecks())).toEqual([
+      ['A', 4], ['B', 3], ['D', 3], ['C', 2],
+    ]);
+    expect(values(fixture.componentInstance.bestWinrateDecks())).toEqual([
+      ['B', 100], ['A', 1 / 3 * 100],
+    ]);
+    expect(fixture.nativeElement.querySelectorAll('app-podium').length).toBe(2);
+
+    settings.lieu.set(['Paris']);
+    fixture.detectChanges();
+    expect(values(fixture.componentInstance.mostPlayedDecks())).toEqual([
+      ['A', 4], ['D', 3], ['C', 2],
+    ]);
+    expect(values(fixture.componentInstance.bestWinrateDecks())).toEqual([['A', 1 / 3 * 100]]);
   });
 });

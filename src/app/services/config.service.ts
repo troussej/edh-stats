@@ -23,6 +23,8 @@ export class ConfigService {
                 R: '#ffa2a2',
                 G: '#7bf1a8',
             },
+            podiumSize: 3,
+
         };
     }
 }
