@@ -76,8 +76,7 @@ export class Podium {
         }
 
         // Calculate ratio based on rank position
-        const ratio = (filtered.length - (displayRank - 1)) / filtered.length * 100 - 20;
-
+        const ratio = (filtered.length - (displayRank - 1)) / filtered.length * 100 * 0.6;
         return {
           ...data,
           ratio,
