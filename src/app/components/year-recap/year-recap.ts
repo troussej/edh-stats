@@ -6,11 +6,12 @@ import { StatsService } from 'app/services/stats.service';
 import { DividerModule } from 'primeng/divider';
 import { FieldsetModule } from 'primeng/fieldset';
 import { CompareYears } from '../compare-years/compare-years';
+import { DeckChanges } from '../deck-changes/deck-changes';
 import { Podium, PodiumData } from '../podium/podium';
 
 @Component({
   selector: 'app-year-recap',
-  imports: [DecimalPipe, DividerModule, FieldsetModule, CompareYears, Podium],
+  imports: [DecimalPipe, DividerModule, FieldsetModule, CompareYears, DeckChanges, Podium],
   templateUrl: './year-recap.html',
 })
 export class YearRecap {

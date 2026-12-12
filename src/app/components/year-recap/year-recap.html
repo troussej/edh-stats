@@ -112,6 +112,7 @@
             [podiumData]="bestWinrateDecks()" />
     </div>
     <p-divider />
+    <app-deck-changes class="block my-4" />
     <p-fieldset legend="Par brackets" [toggleable]="true" [collapsed]="true">
         <div class="grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-3">
             @for (bracket of bracketPodiums(); track bracket.value; let index = $index, last = $last) {

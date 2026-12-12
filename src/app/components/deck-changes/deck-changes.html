@@ -1,0 +1,29 @@
+<div class="grid grid-cols-1 gap-1 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+    <section class="" aria-labelledby="created-decks-title">
+        <h4 id="created-decks-title" class="mb-5 text-sm font-semibold text-center text-muted-color">
+            Nouveaux decks
+        </h4>
+        <div class="flex flex-row flex-wrap items-start  gap-x-1 gap-y-6">
+            @for (commander of createdDecks(); track commander.commander) {
+            <app-commander-title [commander]="commander" avatarSize="small" mode="small" />
+            } @empty {
+            <p class="text-sm text-muted-color">Aucun nouveau deck.</p>
+            }
+        </div>
+    </section>
+
+    <div class="hidden lg:flex"><p-divider layout="vertical" /></div>
+
+    <section class="" aria-labelledby="deleted-decks-title">
+        <h4 id="deleted-decks-title" class="mb-5 text-sm font-semibold text-center text-muted-color">
+            Decks supprimés
+        </h4>
+        <div class="flex flex-row flex-wrap items-start  gap-x-1 gap-y-5">
+            @for (commander of deletedDecks(); track commander.commander) {
+            <app-commander-title [commander]="commander" avatarSize="small" mode="small" />
+            } @empty {
+            <p class="text-sm text-muted-color">Aucun deck supprimé.</p>
+            }
+        </div>
+    </section>
+</div>

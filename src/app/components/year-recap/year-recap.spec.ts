@@ -248,8 +248,8 @@ describe('YearRecap', () => {
     sections.forEach(section => expect(section.querySelectorAll('app-podium').length).toBe(2));
     expect([...fixture.nativeElement.querySelectorAll('h3')].some(heading => heading.textContent?.trim() === 'Decks')).toBe(true);
 
-    const bracketFieldset = [...fixture.nativeElement.querySelectorAll('p-fieldset')]
-      .find(fieldset => fieldset.querySelector('section[aria-label="Bracket B2"]'));
+    const bracketFieldset = (fixture.nativeElement as HTMLElement)
+      .querySelector('section[aria-label="Bracket B2"]')?.closest('p-fieldset');
     const toggle = bracketFieldset?.querySelector('[role="button"]') as HTMLButtonElement;
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     toggle.click();

@@ -1,7 +1,7 @@
 :host(.compact) {
     display: block;
     flex: 0 0 auto;
-    width: 6rem;
+    width: 4rem;
     max-width: 100%;
 }
 
