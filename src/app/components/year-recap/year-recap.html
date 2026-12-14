@@ -132,7 +132,7 @@
     <h3 class="font-semibold mb-2 text-[0.875rem] text-center text-muted-color">Decks</h3>
     <div class="grid md:grid-cols-2 gap-3">
         <app-podium title="Decks les plus joués" [podiumData]="mostPlayedDecks()" />
-        <app-podium title="Meilleur winrate (3 parties minimum)" valueSuffix=" %" [roundValues]="true"
+        <app-podium title="Meilleur winrate (3 parties min)" valueSuffix=" %" [roundValues]="true"
             [podiumData]="bestWinrateDecks()" />
     </div>
     <p-divider />
@@ -144,9 +144,8 @@
                 <h3 class="text-sm text-muted-color font-semibold text-center">{{ bracket.name }}</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <app-podium title="Decks les plus joués" [podiumData]="bracket.mostPlayed" />
-                    <app-podium
-                        [title]="bracket.value === '4' ? 'Meilleur winrate' : 'Meilleur winrate (3 parties minimum)'"
-                        valueSuffix=" %" [roundValues]="true" [podiumData]="bracket.bestWinrate" />
+                    <app-podium title="Meilleur winrate" valueSuffix=" %" [roundValues]="true"
+                        [podiumData]="bracket.bestWinrate" />
                 </div>
             </section>
             @if (index % 2 === 0 && !last) {
