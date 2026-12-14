@@ -52,11 +52,13 @@ export class CommanderTitle {
       case ('1'):
         return 'contrast';
       case ('2'):
-        return 'info';
+        return 'success';
       case ('3'):
       case ('3+'):
-        return 'warn';
+        return 'info';
       case ('4'):
+        return 'warn';
+      case ('5'):
         return 'danger';
       default:
         return 'contrast';

@@ -22,16 +22,16 @@ export class SettingsService {
             value: '3'
         },
         {
-            name: 'B3+',
-            value: '3+'
-        },
-        {
             name: 'B4',
             value: '4'
         },
+        {
+            name: 'B5',
+            value: '5'
+        },
 
     ]
-    public bracketFilter = signal<string[]>(['2', '3', '3+', '4',]);
+    public bracketFilter = signal<string[]>(['2', '3', '4', '5']);
 
     public filterGames = computed<(game: Game) => boolean>(() => ((game: Game) => {
         const curYear = this.currentYear();
@@ -94,6 +94,6 @@ export class SettingsService {
         this.currentYear.set(this.config.defaultYear);
         this.commanderName.set('');
         this.lieu.set([]);
-        this.bracketFilter.set(['2', '3', '3+', '4',])
+        this.bracketFilter.set(['2', '3', '4', '5'])
     }
 }
